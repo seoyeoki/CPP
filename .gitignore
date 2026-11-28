@@ -21,6 +21,7 @@ replace
 harl
 harlFilter
 fixed
+claptrap
 
 # ex04 output files
 *.replace
