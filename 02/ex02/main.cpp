@@ -159,7 +159,7 @@ static void testMinMax(void)
     checkBool("const max returns the original",
               &Fixed::max(constLow, constHigh) == &constHigh, true);
 
-    // 하나만 const면 const 버전이 선택된다
+    // const 객체를 섞어도 컴파일되고 올바른 값이 나온다
     checkValue("mixed min(1, const 5)", Fixed::min(low, constHigh), 1.0f);
     checkValue("mixed max(const -5, 2)", Fixed::max(constLow, high), 2.0f);
 
