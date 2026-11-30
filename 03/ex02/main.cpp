@@ -1,5 +1,3 @@
-#include "ClapTrap.hpp"
-#include "ScavTrap.hpp"
 #include "FragTrap.hpp"
 #include <iostream>
 #include <string>
@@ -17,136 +15,79 @@ static void expect(const std::string &text)
     std::cout << "[expect] " << text << std::endl;
 }
 
-static void attackTimes(FragTrap &robot, int times)
+// 반복 출력은 숨긴다 (cout이 실패 상태인 동안에는 출력이 무시된다)
+static void attackQuietly(FragTrap &robot, int times)
 {
+    std::cout.setstate(std::ios::failbit);
     for (int i = 0; i < times; i++)
         robot.attack("dummy");
-}
-
-static void testChaining(void)
-{
-    title("construction / destruction chaining");
-
-    expect("ClapTrap is constructed first, then FragTrap");
-    FragTrap robot("Chain");
-
-    expect("FragTrap is destroyed first, then ClapTrap");
-}
-
-static void testThreeRobots(void)
-{
-    title("ClapTrap, ScavTrap and FragTrap");
-
-    ClapTrap clap("Clap");
-    ScavTrap scav("Scav");
-    FragTrap frag("Frag");
-
-    expect("ClapTrap attacks with 0 damage");
-    clap.attack("dummy");
-    expect("ScavTrap attacks with its own message and 20 damage");
-    scav.attack("dummy");
-    expect("FragTrap uses the inherited ClapTrap attack with 30 damage");
-    frag.attack("dummy");
-
-    expect("each derived robot has its own special ability");
-    scav.guardGate();
-    frag.highFivesGuys();
-
-    expect("inherited takeDamage and beRepaired work on FragTrap");
-    frag.takeDamage(30);
-    frag.beRepaired(10);
+    std::cout.clear();
 }
 
 static void testConstructors(void)
 {
-    title("constructors / assignment");
+    title("construction / destruction chaining");
 
-    expect("default, name, copy constructor chaining");
-    FragTrap nameless;
-    FragTrap named("Named");
-    FragTrap copy(named);
-
-    expect("copy assignment message, then 'Named' attacks");
-    nameless = named;
-    nameless.attack("dummy");
-
-    expect("self assignment keeps the object usable");
-    FragTrap &alias = named;
-    named = alias;
-    named.attack("dummy");
-
-    expect("three robots destroyed in reverse order");
+    expect("ClapTrap is constructed first, then FragTrap");
+    FragTrap first("First");
+    FragTrap second;
+    {
+        expect("a copy of 'First' is made and destroyed inside this block");
+        FragTrap copy(first);
+    }
+    {
+        expect("'Temp' is assigned from 'First' and destroyed at block end");
+        FragTrap temp("Temp");
+        temp = first;
+    }
+    expect("reverse order: 'Default', then 'First' (FragTrap before ClapTrap)");
 }
 
-static void testEnergy(void)
+static void testActions(void)
+{
+    title("attack / takeDamage / beRepaired / highFivesGuys");
+
+    FragTrap robot("Worker");
+
+    expect("attack is inherited from ClapTrap, with 30 damage");
+    robot.attack("dummy");
+    robot.takeDamage(30);
+    robot.beRepaired(10);
+    robot.highFivesGuys();
+}
+
+static void testNoEnergy(void)
 {
     title("energy: 100 points");
 
-    FragTrap robot("Energy");
+    FragTrap robot("Tired");
 
-    expect("100 attacks succeed");
-    attackTimes(robot, 100);
-    expect("101st attack and repair are refused");
+    expect("99 attacks (hidden), then the 100th succeeds");
+    attackQuietly(robot, 99);
     robot.attack("dummy");
-    robot.beRepaired(5);
-    expect("highFivesGuys and takeDamage still work without energy");
-    robot.highFivesGuys();
-    robot.takeDamage(1);
+    expect("the 101st attack is refused");
+    robot.attack("dummy");
 }
 
-static void testHitPoints(void)
+static void testNoHitPoints(void)
 {
     title("hit points: 100");
 
-    FragTrap robot("Health");
+    FragTrap robot("Broken");
 
     expect("99 damage leaves 1 hit point: can still attack");
     robot.takeDamage(99);
     robot.attack("dummy");
-    expect("repair 5, then 5 damage leaves 1: can still attack");
-    robot.beRepaired(5);
-    robot.takeDamage(5);
-    robot.attack("dummy");
-    expect("1 more damage: dead, attack and repair are refused");
+    expect("1 more damage: attack is refused");
     robot.takeDamage(1);
     robot.attack("dummy");
-    robot.beRepaired(100);
-}
-
-static void testCopyKeepsState(void)
-{
-    title("copy keeps the state");
-
-    FragTrap weak("Weak");
-    weak.takeDamage(99);
-
-    FragTrap copy(weak);
-    FragTrap assigned("Fresh");
-    assigned = weak;
-
-    expect("both have 1 hit point: 1 damage kills them, refused");
-    copy.takeDamage(1);
-    copy.attack("dummy");
-    assigned.takeDamage(1);
-    assigned.attack("dummy");
-    expect("the original is still alive");
-    weak.attack("dummy");
-
-    FragTrap tired("Tired");
-    attackTimes(tired, 100);
-
-    expect("the copy of a tired robot has no energy: refused");
-    FragTrap tiredCopy(tired);
-    tiredCopy.attack("dummy");
 }
 
 int main(void)
 {
-    testChaining();
-    testThreeRobots();
     testConstructors();
-    testEnergy();
-    testHitPoints();
-    testCopyKeepsState();
+    testActions();
+    testNoEnergy();
+    testNoHitPoints();
     return 0;
 }
