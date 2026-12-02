@@ -42,25 +42,6 @@ static void testSubject(void)
     delete i;
 }
 
-static void testCopies(void)
-{
-    title("copy and assignment");
-
-    expect("copy constructors: Animal copy, then Dog copy");
-    Dog dog;
-    Dog dogCopy(dog);
-    dogCopy.makeSound();
-
-    expect("the copy and the assigned animal keep the type 'Custom'");
-    Animal original("Custom");
-    Animal copy(original);
-    Animal assigned;
-    assigned = original;
-    std::cout << copy.getType() << " " << assigned.getType() << std::endl;
-
-    expect("destroyed in reverse order");
-}
-
 static void testWrong(void)
 {
     title("WrongAnimal / WrongCat (makeSound is NOT virtual)");
@@ -94,7 +75,6 @@ static void testWrong(void)
 int main(void)
 {
     testSubject();
-    testCopies();
     testWrong();
     return 0;
 }

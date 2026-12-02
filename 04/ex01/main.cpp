@@ -11,12 +11,15 @@ static void title(const std::string &text)
     std::cout << std::endl << "===== " << text << " =====" << std::endl;
 }
 
-// 조건이 참이면 [OK], 아니면 [KO]를 출력하고 실패 개수를 센다
-static void check(const std::string &name, bool ok)
+// 기대 값과 실제 값을 함께 출력한다 (같으면 [OK], 다르면 [KO])
+static void check(const std::string &name, const std::string &actual, const std::string &expected)
 {
+    bool ok = (actual == expected);
+
     if (!ok)
         g_failed++;
-    std::cout << (ok ? "[OK] " : "[KO] ") << name << std::endl;
+    std::cout << (ok ? "[OK] " : "[KO] ") << name
+              << " : expected \"" << expected << "\", got \"" << actual << "\"" << std::endl;
 }
 
 static void testArray(void)
@@ -53,31 +56,29 @@ static void testDog(void)
     {
         Dog copy(original);
 
-        check("copy constructor: same idea 0", copy.getIdea(0) == "chase cats");
-        check("copy constructor: same idea 99", copy.getIdea(99) == "last idea");
+        check("copy constructor: copy idea 0", copy.getIdea(0), "chase cats");
+        check("copy constructor: copy idea 99", copy.getIdea(99), "last idea");
 
         original.setIdea(0, "changed");
-        check("original changed, copy keeps its own idea", copy.getIdea(0) == "chase cats");
+        check("original idea 0 -> 'changed', copy idea 0", copy.getIdea(0), "chase cats");
 
         copy.setIdea(1, "copy only");
-        check("copy changed, original is not affected", original.getIdea(1) == "");
+        check("copy idea 1 -> 'copy only', original idea 1", original.getIdea(1), "");
     }
-    check("copy destroyed, original brain is still intact", original.getIdea(0) == "changed");
+    check("copy destroyed, original idea 0", original.getIdea(0), "changed");
 
-    Dog a;
-    Dog b;
-    a.setIdea(0, "idea of a");
-    b.setIdea(0, "idea of b");
+    Dog assigned;
+    assigned.setIdea(0, "idea before assignment");
 
-    b = a;
-    check("assignment: b has the idea of a", b.getIdea(0) == "idea of a");
+    assigned = original;
+    check("assignment assigned = original: assigned idea 0", assigned.getIdea(0), "changed");
 
-    a.setIdea(0, "a changed");
-    check("a changed after assignment, b is not affected", b.getIdea(0) == "idea of a");
+    original.setIdea(0, "original changed again");
+    check("original idea 0 -> 'original changed again', assigned idea 0", assigned.getIdea(0), "changed");
 
-    Dog &alias = b;
-    b = alias;
-    check("self assignment keeps the idea", b.getIdea(0) == "idea of a");
+    Dog &alias = assigned;
+    assigned = alias;
+    check("self assignment assigned = assigned: idea 0", assigned.getIdea(0), "changed");
 }
 
 static void testCat(void)
@@ -91,31 +92,29 @@ static void testCat(void)
     {
         Cat copy(original);
 
-        check("copy constructor: same idea 0", copy.getIdea(0) == "sleep all day");
-        check("copy constructor: same idea 99", copy.getIdea(99) == "last idea");
+        check("copy constructor: copy idea 0", copy.getIdea(0), "sleep all day");
+        check("copy constructor: copy idea 99", copy.getIdea(99), "last idea");
 
         original.setIdea(0, "changed");
-        check("original changed, copy keeps its own idea", copy.getIdea(0) == "sleep all day");
+        check("original idea 0 -> 'changed', copy idea 0", copy.getIdea(0), "sleep all day");
 
         copy.setIdea(1, "copy only");
-        check("copy changed, original is not affected", original.getIdea(1) == "");
+        check("copy idea 1 -> 'copy only', original idea 1", original.getIdea(1), "");
     }
-    check("copy destroyed, original brain is still intact", original.getIdea(0) == "changed");
+    check("copy destroyed, original idea 0", original.getIdea(0), "changed");
 
-    Cat a;
-    Cat b;
-    a.setIdea(0, "idea of a");
-    b.setIdea(0, "idea of b");
+    Cat assigned;
+    assigned.setIdea(0, "idea before assignment");
 
-    b = a;
-    check("assignment: b has the idea of a", b.getIdea(0) == "idea of a");
+    assigned = original;
+    check("assignment assigned = original: assigned idea 0", assigned.getIdea(0), "changed");
 
-    a.setIdea(0, "a changed");
-    check("a changed after assignment, b is not affected", b.getIdea(0) == "idea of a");
+    original.setIdea(0, "original changed again");
+    check("original idea 0 -> 'original changed again', assigned idea 0", assigned.getIdea(0), "changed");
 
-    Cat &alias = b;
-    b = alias;
-    check("self assignment keeps the idea", b.getIdea(0) == "idea of a");
+    Cat &alias = assigned;
+    assigned = alias;
+    check("self assignment assigned = assigned: idea 0", assigned.getIdea(0), "changed");
 }
 
 int main(void)
